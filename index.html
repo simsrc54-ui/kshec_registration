@@ -891,12 +891,14 @@
         submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
 
         let syncedCloud = false;
+        let syncErrorMsg = '';
         if (db) {
           try {
             await db.collection(FIRESTORE_COLLECTION).doc(record.id).set(record);
             syncedCloud = true;
           } catch (err) {
             syncedCloud = false;
+            syncErrorMsg = (err && err.message) ? err.message : 'Cloud write failed';
           }
         }
 
@@ -910,7 +912,13 @@
         receiptSection.classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         refreshIcons();
-        showToast(syncedCloud ? 'Synced live to Firebase Cloud.' : 'Saved locally on this device.');
+        if (syncedCloud) {
+          showToast('Synced live to Firebase Cloud.');
+        } else if (syncErrorMsg) {
+          showToast('Saved locally. Cloud sync error: ' + syncErrorMsg);
+        } else {
+          showToast('Saved locally on this device.');
+        }
       });
 
       btnDownloadReceiptJson.addEventListener('click', function () {
