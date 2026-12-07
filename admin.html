@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KSHEC Annual Returns (2025-26) — Admin & Coordinator Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .level-option-input:checked + .level-option-card {
+      border-color: #1d4ed8;
+      background-color: #eff6ff;
+      color: #1e3a8a;
+      box-shadow: 0 0 0 1px #1d4ed8;
+    }
+
+    .level-option-input[value="National"]:checked + .level-option-card {
+      border-color: #047857;
+      background-color: #ecfdf5;
+      color: #065f46;
+      box-shadow: 0 0 0 1px #047857;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+
+    @keyframes splashLogoIn {
+      0% { opacity: 0; transform: scale(0.82) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes splashTitleIn {
+      0% { opacity: 0; transform: translateY(18px); letter-spacing: 0.14em; }
+      100% { opacity: 1; transform: translateY(0); letter-spacing: -0.02em; }
+    }
+    @keyframes splashSubIn {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes splashBarFill {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    .splash-logo-anim { animation: splashLogoIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .splash-title-anim { animation: splashTitleIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
+    .splash-sub-anim { animation: splashSubIn 0.6s ease 0.42s both; }
+    .splash-bar-anim { animation: splashBarFill 1.55s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both; }
+    .splash-exit {
+      opacity: 0 !important;
+      transform: translateY(-14px) scale(1.02);
+      pointer-events: none;
+    }
+    @keyframes splashFailSafe {
+      0%, 88% { opacity: 1; visibility: visible; pointer-events: auto; }
+      100% { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+    #intro-splash {
+      animation: splashFailSafe 2.4s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Animated Title Intro Splash -->
+  <div id="intro-splash" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white flex flex-col items-center justify-center p-6 transition-all duration-500 cursor-pointer select-none no-print">
+    <div class="text-center max-w-lg space-y-4">
+      <div class="splash-logo-anim mx-auto w-16 h-16 rounded-2xl bg-emerald-600/90 border border-emerald-400/40 shadow-xl shadow-emerald-950/60 flex items-center justify-center">
+        <i data-lucide="shield" class="w-9 h-9 text-white"></i>
+      </div>
+      <div class="space-y-2">
+        <p class="splash-sub-anim text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">Academic Year 2025–26</p>
+        <h1 class="splash-title-anim text-2xl sm:text-4xl font-bold tracking-tight text-white">
+          KSHEC Admin Portal
+        </h1>
+        <p class="splash-sub-anim text-sm sm:text-base text-slate-300">
+          Annual Returns Coordinator &amp; Live Sync Dashboard
+        </p>
+      </div>
+      <div class="mx-auto w-48 h-1 rounded-full bg-white/15 overflow-hidden mt-6">
+        <div class="splash-bar-anim h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-blue-400"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Portal Header -->
+  <header class="bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="shield" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-base font-semibold tracking-tight truncate">KSHEC Admin Portal</div>
+          <div class="hidden sm:block text-xs text-slate-400 truncate">Annual Returns Coordinator Dashboard &bull; 2025–26</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-sync-status"
+          type="button"
+          class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition-colors"
+        >
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-status-text" class="text-[11px] sm:text-xs">Local Mode</span>
+        </button>
+<div id="admin-unlocked-actions" class="hidden flex items-center gap-2">
+        <button
+          id="btn-add-entry"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors"
+        >
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>Add Entry</span>
+        </button>
+        <button
+          id="btn-export-excel"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors"
+        >
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Export Excel</span>
+        </button>
+        <button
+          id="btn-export-csv"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors"
+        >
+          <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+          <span class="hidden sm:inline">Export CSV</span>
+        </button>
+        <button
+          id="btn-lock-portal"
+          type="button"
+          title="Lock Admin Portal"
+          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-red-950/70 text-slate-200 hover:text-red-200 border border-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors"
+        >
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Lock</span>
+        </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin Security Lock Screen -->
+  <section id="admin-lock-screen" class="flex-1 flex items-center justify-center px-4 py-12">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-lg max-w-md w-full overflow-hidden">
+      <div class="bg-slate-950 text-white px-6 py-5 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center shrink-0">
+          <i data-lucide="lock" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold">Admin Portal Protected</h1>
+          <p class="text-xs text-slate-400">KSHEC Annual Returns (2025–26)</p>
+        </div>
+      </div>
+
+      <form id="admin-login-form" class="p-6 space-y-4">
+        <div>
+          <label for="admin-username-input" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Username <span class="text-red-600">*</span>
+          </label>
+          <input
+            id="admin-username-input"
+            type="text"
+            required
+            placeholder="admin"
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base sm:text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+          />
+        </div>
+
+        <div>
+          <label for="admin-password-input" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Admin Password <span class="text-red-600">*</span>
+          </label>
+          <div class="relative">
+            <input
+              id="admin-password-input"
+              type="password"
+              required
+              placeholder="Enter admin password"
+              autocomplete="current-password"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-base sm:text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+            />
+            <button
+              id="btn-toggle-password"
+              type="button"
+              aria-label="Show or hide password"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+            >
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="login-error-msg" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+
+        <button
+          id="btn-admin-login"
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition-colors flex items-center justify-center gap-2"
+        >
+          <i data-lucide="unlock" class="w-4 h-4"></i>
+          <span>Unlock Admin Portal</span>
+        </button>
+
+        <p id="login-mode-hint" class="text-[11px] text-slate-500 text-center">
+          Protected coordinator dashboard.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Dashboard -->
+  <main id="admin-main-dashboard" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Faculty Registered</span>
+          <i data-lucide="users" class="w-4 h-4 text-slate-400"></i>
+        </div>
+        <div id="kpi-faculty" class="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">0</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Total Conferences / CMEs</span>
+          <i data-lucide="layers" class="w-4 h-4 text-blue-500"></i>
+        </div>
+        <div id="kpi-total-conf" class="mt-2 text-2xl sm:text-3xl font-bold text-blue-700">0</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">State Level</span>
+          <i data-lucide="map-pin" class="w-4 h-4 text-indigo-500"></i>
+        </div>
+        <div id="kpi-state" class="mt-2 text-2xl sm:text-3xl font-bold text-indigo-700">0</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">National Level</span>
+          <i data-lucide="globe" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <div id="kpi-national" class="mt-2 text-2xl sm:text-3xl font-bold text-emerald-700">0</div>
+      </div>
+    </section>
+
+    <!-- Department Summary Chips (visible when records exist) -->
+    <section id="dept-summary-bar" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+      <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2.5">Department Breakdown</div>
+      <div id="dept-chips" class="flex flex-wrap gap-2"></div>
+    </section>
+
+    <!-- Controls & Records Panel -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 space-y-5">
+      <!-- Filter & Data Operations Toolbar -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              id="records-search"
+              type="text"
+              placeholder="Search faculty, department, designation, or conference..."
+              class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+            />
+          </div>
+
+          <select
+            id="department-filter"
+            aria-label="Filter by department"
+            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-600 focus:outline-none"
+          >
+            <option value="All">All Departments</option>
+          </select>
+
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-medium self-start sm:self-auto" role="group" aria-label="Filter by level">
+            <button type="button" data-level-filter="All" class="level-filter-btn px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs">All</button>
+            <button type="button" data-level-filter="State" class="level-filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">State</button>
+            <button type="button" data-level-filter="National" class="level-filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">National</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="file-import-input" type="file" accept=".json,.csv" multiple class="hidden" />
+          <button
+            id="btn-refresh-sync"
+            type="button"
+            class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+          >
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Sync Now</span>
+          </button>
+          <button
+            id="btn-import-files"
+            type="button"
+            class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+          >
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Import JSON / CSV</span>
+          </button>
+          <button
+            id="btn-export-json"
+            type="button"
+            class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+          >
+            <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
+            <span>Backup JSON</span>
+          </button>
+          <button
+            id="btn-copy-summary"
+            type="button"
+            class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+          >
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copy</span>
+          </button>
+          <button
+            id="btn-print-report"
+            type="button"
+            class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+          >
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Print</span>
+          </button>
+          <button
+            id="btn-clear-all"
+            type="button"
+            class="px-3 py-2 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Clear All</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Records Table / Cards -->
+      <div id="records-list" class="space-y-3">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Entry Modal -->
+  <div id="entry-modal-backdrop" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="entry-modal-title" class="text-base font-bold text-slate-900">Add Faculty Entry</h3>
+        <button id="btn-close-entry-modal" type="button" aria-label="Close modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="entry-form" class="p-6 overflow-y-auto space-y-5 flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="m-faculty-name" class="block text-xs font-semibold text-slate-700 mb-1">Name of the Faculty <span class="text-red-600">*</span></label>
+            <input id="m-faculty-name" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="m-faculty-dept" class="block text-xs font-semibold text-slate-700 mb-1">Department <span class="text-red-600">*</span></label>
+            <input id="m-faculty-dept" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="m-faculty-desig" class="block text-xs font-semibold text-slate-700 mb-1">Designation <span class="text-red-600">*</span></label>
+            <input id="m-faculty-desig" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="m-conf-count" class="text-xs font-semibold text-slate-700">Number of Conference / CME / Workshops (2025–26)</label>
+            <div class="inline-flex items-center rounded-xl border border-slate-300 overflow-hidden">
+              <button id="m-count-dec" type="button" class="px-3 py-1 bg-slate-50 hover:bg-slate-200 font-semibold text-sm">−</button>
+              <input id="m-conf-count" type="number" min="0" max="25" value="1" class="w-14 text-center py-1 text-sm font-semibold border-x border-slate-300 focus:outline-none" />
+              <button id="m-count-inc" type="button" class="px-3 py-1 bg-slate-50 hover:bg-slate-200 font-semibold text-sm">+</button>
+            </div>
+          </div>
+
+          <div id="m-conferences-container" class="space-y-3">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button id="btn-cancel-entry-modal" type="button" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Delete / Clear All) -->
+  <div id="confirm-modal-backdrop" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden">
+      <div class="p-6 flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-bold text-slate-900"></h3>
+          <p id="confirm-message" class="mt-1 text-sm text-slate-600"></p>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 text-white hover:bg-red-700">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Sync Info Modal -->
+  <div id="sync-modal-backdrop" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Firebase Live Sync Status</h3>
+        <button id="btn-close-sync-modal" type="button" aria-label="Close sync modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-3 text-sm text-slate-600">
+        <p id="sync-modal-status-msg"></p>
+        <p class="text-xs text-slate-500">To enable real-time sync across all faculty devices, paste your Firebase Web App keys into <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800">FIREBASE_CONFIG</code> at the top of the script in both <strong>kshec_registration_portal.html</strong> and <strong>kshec_admin_portal.html</strong>.</p>
+      </div>
+      <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-100 flex items-center justify-end">
+        <button id="btn-ok-sync-modal" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5 text-sm no-print">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-message"></span>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // =========================================================
+      // FIREBASE LIVE SYNC CONFIGURATION
+      // Paste your Firebase Web App config values below
+      // =========================================================
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBLPu9FSdPbdlAYjag5f9qqU1Ihcfi5Rms",
+        authDomain: "registration-7fa9f.firebaseapp.com",
+        projectId: "registration-7fa9f",
+        storageBucket: "registration-7fa9f.firebasestorage.app",
+        messagingSenderId: "928028149820",
+        appId: "1:928028149820:web:de959599c1f7ada19a9b39",
+        measurementId: "G-SF3WJ0X130"
+      };
+      const FIRESTORE_COLLECTION = 'kshec_registrations_2025_26';
+      const ADMIN_PORTAL_USERNAME = 'admin';
+      const ADMIN_PORTAL_PASSWORD = 'Principalsimsrc2026';
+      const ADMIN_AUTH_EMAIL = 'admin@kshec.local';
+
+      const STORAGE_KEY = 'kshec_annual_returns_2025_26_v1';
+      const SESSION_AUTH_KEY = 'kshec_admin_unlocked_v1';
+      const MAX_CONFERENCES = 25;
+
+      let db = null;
+      let auth = null;
+      let isFirebaseConfigured = false;
+      let isUnlocked = false;
+      let unsubscribeSnapshot = null;
+      let records = loadRecords();
+      let searchQuery = '';
+      let levelFilter = 'All';
+      let deptFilter = 'All';
+      let editingId = null;
+      let modalConferences = [{ name: '', level: 'State', date: '' }];
+      let pendingConfirmAction = null;
+      let toastTimer = null;
+
+      // DOM Refs
+      const kpiFaculty = document.getElementById('kpi-faculty');
+      const kpiTotalConf = document.getElementById('kpi-total-conf');
+      const kpiState = document.getElementById('kpi-state');
+      const kpiNational = document.getElementById('kpi-national');
+      const deptSummaryBar = document.getElementById('dept-summary-bar');
+      const deptChips = document.getElementById('dept-chips');
+      const recordsSearchInput = document.getElementById('records-search');
+      const deptFilterSelect = document.getElementById('department-filter');
+      const recordsList = document.getElementById('records-list');
+
+      const btnAddEntry = document.getElementById('btn-add-entry');
+      const btnExportExcel = document.getElementById('btn-export-excel');
+      const btnExportCsv = document.getElementById('btn-export-csv');
+      const btnExportJson = document.getElementById('btn-export-json');
+      const btnRefreshSync = document.getElementById('btn-refresh-sync');
+      const btnImportFiles = document.getElementById('btn-import-files');
+      const fileImportInput = document.getElementById('file-import-input');
+      const btnCopySummary = document.getElementById('btn-copy-summary');
+      const btnPrintReport = document.getElementById('btn-print-report');
+      const btnClearAll = document.getElementById('btn-clear-all');
+
+      const entryModalBackdrop = document.getElementById('entry-modal-backdrop');
+      const entryModalTitle = document.getElementById('entry-modal-title');
+      const entryForm = document.getElementById('entry-form');
+      const mFacultyName = document.getElementById('m-faculty-name');
+      const mFacultyDept = document.getElementById('m-faculty-dept');
+      const mFacultyDesig = document.getElementById('m-faculty-desig');
+      const mConfCount = document.getElementById('m-conf-count');
+      const mCountDec = document.getElementById('m-count-dec');
+      const mCountInc = document.getElementById('m-count-inc');
+      const mConferencesContainer = document.getElementById('m-conferences-container');
+      const btnCloseEntryModal = document.getElementById('btn-close-entry-modal');
+      const btnCancelEntryModal = document.getElementById('btn-cancel-entry-modal');
+
+      const confirmModalBackdrop = document.getElementById('confirm-modal-backdrop');
+      const confirmTitle = document.getElementById('confirm-title');
+      const confirmMessage = document.getElementById('confirm-message');
+      const btnConfirmCancel = document.getElementById('btn-confirm-cancel');
+      const btnConfirmOk = document.getElementById('btn-confirm-ok');
+
+      const adminLockScreen = document.getElementById('admin-lock-screen');
+      const adminMainDashboard = document.getElementById('admin-main-dashboard');
+      const adminLoginForm = document.getElementById('admin-login-form');
+      const adminUsernameInput = document.getElementById('admin-username-input');
+      const adminPasswordInput = document.getElementById('admin-password-input');
+      const btnTogglePassword = document.getElementById('btn-toggle-password');
+      const loginErrorMsg = document.getElementById('login-error-msg');
+      const btnAdminLogin = document.getElementById('btn-admin-login');
+      const loginModeHint = document.getElementById('login-mode-hint');
+      const btnLockPortal = document.getElementById('btn-lock-portal');
+      const adminUnlockedActions = document.getElementById('admin-unlocked-actions');
+
+      const btnSyncStatus = document.getElementById('btn-sync-status');
+      const syncStatusDot = document.getElementById('sync-status-dot');
+      const syncStatusText = document.getElementById('sync-status-text');
+      const syncModalBackdrop = document.getElementById('sync-modal-backdrop');
+      const syncModalStatusMsg = document.getElementById('sync-modal-status-msg');
+      const btnCloseSyncModal = document.getElementById('btn-close-sync-modal');
+      const btnOkSyncModal = document.getElementById('btn-ok-sync-modal');
+
+      const toastEl = document.getElementById('toast');
+      const toastMsgEl = document.getElementById('toast-message');
+
+      function unlockDashboard() {
+        isUnlocked = true;
+        adminLockScreen.classList.add('hidden');
+        adminMainDashboard.classList.remove('hidden');
+        adminUnlockedActions.classList.remove('hidden');
+        try { sessionStorage.setItem(SESSION_AUTH_KEY, '1'); } catch (e) {}
+        renderDashboard();
+        refreshIcons();
+      }
+
+      function lockDashboard() {
+        isUnlocked = false;
+        if (typeof unsubscribeSnapshot === 'function') {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        if (auth) {
+          auth.signOut().catch(function () {});
+        }
+        try { sessionStorage.removeItem(SESSION_AUTH_KEY); } catch (e) {}
+        adminUsernameInput.value = '';
+        adminPasswordInput.value = '';
+        loginErrorMsg.classList.add('hidden');
+        adminMainDashboard.classList.add('hidden');
+        adminUnlockedActions.classList.add('hidden');
+        adminLockScreen.classList.remove('hidden');
+        refreshIcons();
+      }
+
+      function ensureAuthAndListen(passwordOpt) {
+        if (!db) return;
+        if (auth && !auth.currentUser) {
+          const pwd = passwordOpt || ADMIN_PORTAL_PASSWORD;
+          auth.signInWithEmailAndPassword(ADMIN_AUTH_EMAIL, pwd)
+            .then(function () {
+              syncModalStatusMsg.textContent = 'Authenticated securely with Firebase (' + FIREBASE_CONFIG.projectId + '). Live updates stream in real time.';
+              startFirestoreLiveListener();
+            })
+            .catch(function (err) {
+              const msg = (err && err.message) ? err.message : 'Admin Firebase Auth user not created yet';
+              syncModalStatusMsg.textContent = 'Auth notice: ' + msg;
+              showToast('Firebase Auth error: ' + msg);
+              startFirestoreLiveListener();
+            });
+        } else {
+          startFirestoreLiveListener();
+        }
+      }
+
+      function applyFirestoreSnapshot(snapshot) {
+        const liveRecords = [];
+        snapshot.forEach(function (doc) {
+          const data = doc.data();
+          liveRecords.push({
+            id: data.id || doc.id,
+            facultyName: data.facultyName || '',
+            department: data.department || '',
+            designation: data.designation || '',
+            conferences: Array.isArray(data.conferences) ? data.conferences : [],
+            submittedAt: data.submittedAt || '',
+            createdAtMs: Number(data.createdAtMs || 0)
+          });
+        });
+        liveRecords.sort(function (a, b) { return b.createdAtMs - a.createdAtMs; });
+        records = liveRecords;
+        saveRecords();
+        renderDashboard();
+      }
+
+      function fetchFromServerOnce() {
+        if (!db) return;
+        db.collection(FIRESTORE_COLLECTION).get({ source: 'server' })
+          .then(function (snapshot) {
+            applyFirestoreSnapshot(snapshot);
+          })
+          .catch(function (err) {
+            const msg = (err && err.message) ? err.message : 'Server fetch failed';
+            syncModalStatusMsg.textContent = 'Firestore fetch error: ' + msg;
+          });
+      }
+
+      function startFirestoreLiveListener() {
+        if (!db) return;
+        fetchFromServerOnce();
+        if (typeof unsubscribeSnapshot === 'function') unsubscribeSnapshot();
+        unsubscribeSnapshot = db.collection(FIRESTORE_COLLECTION)
+          .onSnapshot(function (snapshot) {
+            applyFirestoreSnapshot(snapshot);
+          }, function (err) {
+            const msg = (err && err.message) ? err.message : 'Permission denied';
+            syncModalStatusMsg.textContent = 'Firestore error: ' + msg;
+            showToast('Cloud sync error: ' + msg);
+          });
+      }
+
+      function initFirebaseLiveSync() {
+        if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) {
+          isFirebaseConfigured = false;
+          syncModalStatusMsg.textContent = 'Currently running in Local Mode (browser storage only). Firebase keys are not configured yet.';
+          loginModeHint.textContent = 'Local Mode active. Enter the Admin Password to unlock.';
+          try {
+            if (sessionStorage.getItem(SESSION_AUTH_KEY) === '1') unlockDashboard();
+          } catch (e) {}
+          return false;
+        }
+        if (typeof window.firebase === 'undefined') {
+          syncModalStatusMsg.textContent = 'Firebase SDK could not be loaded. Running in Local Mode.';
+          return false;
+        }
+        try {
+          if (!window.firebase.apps.length) {
+            window.firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          db = window.firebase.firestore();
+          auth = window.firebase.auth();
+          isFirebaseConfigured = true;
+
+          loginModeHint.textContent = 'Enter admin username and password to start Live Sync.';
+
+          syncStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          syncStatusText.textContent = 'Live Sync';
+          syncModalStatusMsg.textContent = 'Connected to Firebase Firestore (' + FIREBASE_CONFIG.projectId + '). Live updates stream automatically once unlocked.';
+
+          try {
+            if (sessionStorage.getItem(SESSION_AUTH_KEY) === '1') {
+              unlockDashboard();
+              ensureAuthAndListen();
+            }
+          } catch (e) {}
+          return true;
+        } catch (err) {
+          db = null;
+          auth = null;
+          isFirebaseConfigured = false;
+          syncModalStatusMsg.textContent = 'Firebase initialization failed. Check your FIREBASE_CONFIG values.';
+          return false;
+        }
+      }
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (err) {
+          // Persists in memory if storage is blocked
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDateShort(isoDate) {
+        if (!isoDate) return '';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(d.getTime())) return isoDate;
+        return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      function formatConferenceDate(dateVal) {
+        if (!dateVal) return '—';
+        return formatDateShort(dateVal);
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function showToast(message) {
+        toastMsgEl.textContent = message;
+        toastEl.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.add('hidden');
+        }, 3200);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        confirmTitle.textContent = title;
+        confirmMessage.textContent = message;
+        pendingConfirmAction = onConfirm;
+        confirmModalBackdrop.classList.remove('hidden');
+        refreshIcons();
+      }
+
+      function closeConfirm() {
+        confirmModalBackdrop.classList.add('hidden');
+        pendingConfirmAction = null;
+      }
+
+      function renderDashboard() {
+        let totalConfs = 0;
+        let stateCount = 0;
+        let nationalCount = 0;
+        const deptCounts = {};
+
+        records.forEach(function (rec) {
+          const dept = rec.department || 'Unspecified';
+          deptCounts[dept] = (deptCounts[dept] || 0) + 1;
+          totalConfs += rec.conferences.length;
+          rec.conferences.forEach(function (c) {
+            if (c.level === 'State') stateCount++;
+            if (c.level === 'National') nationalCount++;
+          });
+        });
+
+        kpiFaculty.textContent = String(records.length);
+        kpiTotalConf.textContent = String(totalConfs);
+        kpiState.textContent = String(stateCount);
+        kpiNational.textContent = String(nationalCount);
+
+        // Department dropdown & chips
+        const depts = Object.keys(deptCounts).sort();
+        const prevDept = deptFilter;
+        deptFilterSelect.innerHTML = '<option value="All">All Departments</option>' +
+          depts.map(function (d) {
+            return '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + ' (' + deptCounts[d] + ')</option>';
+          }).join('');
+        deptFilterSelect.value = depts.indexOf(prevDept) !== -1 ? prevDept : 'All';
+        deptFilter = deptFilterSelect.value;
+
+        if (depts.length > 0) {
+          deptSummaryBar.classList.remove('hidden');
+          deptChips.innerHTML = depts.map(function (d) {
+            const active = deptFilter === d;
+            return (
+              '<button type="button" data-dept-chip="' + escapeHtml(d) + '" class="px-3 py-1 rounded-full text-xs font-medium border transition-colors ' +
+              (active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100') + '">' +
+              escapeHtml(d) + ' <span class="opacity-75">(' + deptCounts[d] + ')</span></button>'
+            );
+          }).join('');
+        } else {
+          deptSummaryBar.classList.add('hidden');
+        }
+
+        // Filter records
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = records.filter(function (rec) {
+          if (deptFilter !== 'All' && rec.department !== deptFilter) return false;
+          if (levelFilter !== 'All' && !rec.conferences.some(function (c) { return c.level === levelFilter; })) return false;
+          if (!q) return true;
+          const hay = [
+            rec.id,
+            rec.facultyName,
+            rec.department,
+            rec.designation,
+            rec.conferences.map(function (c) { return c.name + ' ' + c.level; }).join(' ')
+          ].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (records.length === 0) {
+          recordsList.innerHTML =
+            '<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 py-12 px-4 text-center">' +
+              '<div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 mb-3">' +
+                '<i data-lucide="database" class="w-6 h-6"></i>' +
+              '</div>' +
+              '<h3 class="text-sm font-semibold text-slate-900">No KSHEC submissions loaded yet</h3>' +
+              '<p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Entries submitted from the Faculty Registration Portal on the same domain appear here automatically, or you can import faculty JSON/CSV files or add entries directly.</p>' +
+              '<div class="mt-4 flex flex-wrap items-center justify-center gap-2">' +
+                '<button id="btn-empty-import" type="button" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold">Import JSON / CSV</button>' +
+                '<button id="btn-empty-add" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Add Faculty Entry</button>' +
+              '</div>' +
+            '</div>';
+          const impBtn = document.getElementById('btn-empty-import');
+          const addBtn = document.getElementById('btn-empty-add');
+          if (impBtn) impBtn.addEventListener('click', function () { fileImportInput.click(); });
+          if (addBtn) addBtn.addEventListener('click', function () { openEntryModal(null); });
+          refreshIcons();
+          return;
+        }
+
+        if (filtered.length === 0) {
+          recordsList.innerHTML =
+            '<div class="rounded-xl border border-slate-200 bg-slate-50 py-10 px-4 text-center text-sm text-slate-600">' +
+              'No registrations match your current search or filter.' +
+            '</div>';
+          return;
+        }
+
+        recordsList.innerHTML = filtered.map(function (rec) {
+          const confs = levelFilter === 'All'
+            ? rec.conferences
+            : rec.conferences.filter(function (c) { return c.level === levelFilter; });
+
+          const confHtml = rec.conferences.length === 0
+            ? '<div class="text-xs text-slate-500 italic">0 conferences attended in 2025–26.</div>'
+            : '<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">' + confs.map(function (c, idx) {
+                const badgeCls = c.level === 'National'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-blue-50 text-blue-800 border-blue-200';
+                return (
+                  '<div class="flex items-start justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5">' +
+                    '<div class="min-w-0">' +
+                      '<div class="text-sm font-medium text-slate-900">' + (idx + 1) + '. ' + escapeHtml(c.name) + '</div>' +
+                      '<div class="text-xs text-slate-500 mt-0.5">' + escapeHtml(formatConferenceDate(c.date || c.startDate)) + '</div>' +
+                    '</div>' +
+                    '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0 ' + badgeCls + '">' + escapeHtml(c.level) + '</span>' +
+                  '</div>'
+                );
+              }).join('') + '</div>';
+
+          return (
+            '<article class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3">' +
+              '<div class="flex flex-wrap items-start justify-between gap-3">' +
+                '<div class="min-w-0">' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<h3 class="text-base font-bold text-slate-900">' + escapeHtml(rec.facultyName) + '</h3>' +
+                    '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">' + rec.conferences.length + ' ' + (rec.conferences.length === 1 ? 'Conference' : 'Conferences') + '</span>' +
+                    '<span class="text-[11px] font-mono text-slate-400">' + escapeHtml(rec.id) + '</span>' +
+                  '</div>' +
+                  '<p class="text-xs text-slate-600 mt-1">' + escapeHtml(rec.designation) + ' &bull; Dept. of ' + escapeHtml(rec.department) + ' &bull; Submitted ' + escapeHtml(rec.submittedAt || '—') + '</p>' +
+                '</div>' +
+                '<div class="flex items-center gap-1.5 shrink-0 no-print">' +
+                  '<button type="button" data-action="edit" data-id="' + escapeHtml(rec.id) + '" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1">' +
+                    '<i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Edit</span>' +
+                  '</button>' +
+                  '<button type="button" data-action="delete" data-id="' + escapeHtml(rec.id) + '" class="px-3 py-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-red-700 text-xs font-medium flex items-center gap-1">' +
+                    '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Delete</span>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              confHtml +
+            '</article>'
+          );
+        }).join('');
+
+        refreshIcons();
+      }
+
+      // Add / Edit Modal Logic
+      function openEntryModal(record) {
+        editingId = record ? record.id : null;
+        entryModalTitle.textContent = record ? 'Edit Faculty Entry' : 'Add Faculty Entry';
+        mFacultyName.value = record ? record.facultyName : '';
+        mFacultyDept.value = record ? record.department : '';
+        mFacultyDesig.value = record ? record.designation : '';
+        modalConferences = record
+          ? record.conferences.map(function (c) { return { name: c.name, level: c.level, date: c.date || c.startDate || '' }; })
+          : [{ name: '', level: 'State', date: '' }];
+        mConfCount.value = String(modalConferences.length);
+        renderModalConferences();
+        entryModalBackdrop.classList.remove('hidden');
+        refreshIcons();
+      }
+
+      function closeEntryModal() {
+        entryModalBackdrop.classList.add('hidden');
+        editingId = null;
+      }
+
+      function setModalConferenceCount(nextCount) {
+        const clamped = Math.max(0, Math.min(MAX_CONFERENCES, Number(nextCount) || 0));
+        mConfCount.value = String(clamped);
+        while (modalConferences.length < clamped) {
+          modalConferences.push({ name: '', level: 'State', date: '' });
+        }
+        if (modalConferences.length > clamped) {
+          modalConferences = modalConferences.slice(0, clamped);
+        }
+        renderModalConferences();
+      }
+
+      function renderModalConferences() {
+        if (modalConferences.length === 0) {
+          mConferencesContainer.innerHTML = '<div class="text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 text-center">0 conferences selected.</div>';
+          return;
+        }
+        mConferencesContainer.innerHTML = modalConferences.map(function (c, i) {
+          return (
+            '<div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-3">' +
+              '<div class="text-xs font-bold text-slate-700">Conference #' + (i + 1) + '</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                '<div class="sm:col-span-2">' +
+                  '<input type="text" required placeholder="Name of Conference / CME / Workshop" data-m-idx="' + i + '" data-m-field="name" value="' + escapeHtml(c.name) + '" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />' +
+                '</div>' +
+                '<div class="sm:col-span-2 grid grid-cols-2 gap-2">' +
+                  '<label class="cursor-pointer">' +
+                    '<input type="radio" name="m-level-' + i + '" value="State" data-m-idx="' + i + '" data-m-field="level" class="sr-only level-option-input" ' + (c.level === 'State' ? 'checked' : '') + ' />' +
+                    '<div class="level-option-card text-center rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-700">State</div>' +
+                  '</label>' +
+                  '<label class="cursor-pointer">' +
+                    '<input type="radio" name="m-level-' + i + '" value="National" data-m-idx="' + i + '" data-m-field="level" class="sr-only level-option-input" ' + (c.level === 'National' ? 'checked' : '') + ' />' +
+                    '<div class="level-option-card text-center rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-700">National</div>' +
+                  '</label>' +
+                '</div>' +
+                '<div class="sm:col-span-2">' +
+                  '<label class="block text-[11px] font-medium text-slate-500 mb-1">Dates Attended *</label>' +
+                  '<input type="date" required data-m-idx="' + i + '" data-m-field="date" value="' + escapeHtml(c.date) + '" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm" />' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      // CSV & JSON Export / Import
+      function csvEscape(val) {
+        const s = String(val == null ? '' : val);
+        if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }
+
+      function exportCsv() {
+        if (records.length === 0) {
+          showToast('No records to export.');
+          return;
+        }
+        const headers = [
+          'Reference ID',
+          'Name of the Faculty',
+          'Department',
+          'Designation',
+          'Number of Conference/CME/Workshops (2025-26)',
+          'Conference #',
+          'Name of Conference',
+          'State or National',
+          'Dates Attended',
+          'Submitted At'
+        ];
+        const rows = [headers.map(csvEscape).join(',')];
+        records.forEach(function (rec) {
+          if (rec.conferences.length === 0) {
+            rows.push([rec.id, rec.facultyName, rec.department, rec.designation, 0, '—', 'None', '—', '—', rec.submittedAt].map(csvEscape).join(','));
+          } else {
+            rec.conferences.forEach(function (c, idx) {
+              rows.push([rec.id, rec.facultyName, rec.department, rec.designation, rec.conferences.length, idx + 1, c.name, c.level, formatConferenceDate(c.date || c.startDate), rec.submittedAt].map(csvEscape).join(','));
+            });
+          }
+        });
+        downloadFile(rows.join('\n'), 'KSHEC_Annual_Returns_2025-26.csv', 'text/csv;charset=utf-8;');
+        showToast('Exported CSV for KSHEC Annual Returns.');
+      }
+
+      function exportExcel() {
+        if (records.length === 0) {
+          showToast('No records to export.');
+          return;
+        }
+        if (typeof window.XLSX === 'undefined') {
+          showToast('Excel library unavailable offline — exporting CSV instead.');
+          exportCsv();
+          return;
+        }
+
+        const detailRows = [];
+        const deptStats = {};
+
+        records.forEach(function (rec) {
+          const dept = rec.department || 'Unspecified';
+          if (!deptStats[dept]) {
+            deptStats[dept] = { department: dept, faculty: 0, total: 0, state: 0, national: 0 };
+          }
+          deptStats[dept].faculty += 1;
+
+          if (rec.conferences.length === 0) {
+            detailRows.push({
+              'Reference ID': rec.id,
+              'Name of the Faculty': rec.facultyName,
+              'Department': rec.department,
+              'Designation': rec.designation,
+              'Number of Conferences (2025-26)': 0,
+              'Conference #': '—',
+              'Name of Conference': 'None',
+              'State or National': '—',
+              'Dates Attended': '—',
+              'Submitted At': rec.submittedAt || ''
+            });
+          } else {
+            rec.conferences.forEach(function (c, idx) {
+              deptStats[dept].total += 1;
+              if (c.level === 'State') deptStats[dept].state += 1;
+              if (c.level === 'National') deptStats[dept].national += 1;
+              detailRows.push({
+                'Reference ID': rec.id,
+                'Name of the Faculty': rec.facultyName,
+                'Department': rec.department,
+                'Designation': rec.designation,
+                'Number of Conferences (2025-26)': rec.conferences.length,
+                'Conference #': idx + 1,
+                'Name of Conference': c.name,
+                'State or National': c.level,
+                'Dates Attended': formatConferenceDate(c.date || c.startDate),
+                'Submitted At': rec.submittedAt || ''
+              });
+            });
+          }
+        });
+
+        const summaryRows = Object.keys(deptStats).sort().map(function (k) {
+          const d = deptStats[k];
+          return {
+            'Department': d.department,
+            'Faculty Registered': d.faculty,
+            'Total Conferences / CMEs': d.total,
+            'State Level': d.state,
+            'National Level': d.national
+          };
+        });
+        summaryRows.push({
+          'Department': 'TOTAL',
+          'Faculty Registered': summaryRows.reduce(function (a, b) { return a + b['Faculty Registered']; }, 0),
+          'Total Conferences / CMEs': summaryRows.reduce(function (a, b) { return a + b['Total Conferences / CMEs']; }, 0),
+          'State Level': summaryRows.reduce(function (a, b) { return a + b['State Level']; }, 0),
+          'National Level': summaryRows.reduce(function (a, b) { return a + b['National Level']; }, 0)
+        });
+
+        const wb = window.XLSX.utils.book_new();
+        const wsDetails = window.XLSX.utils.json_to_sheet(detailRows);
+        wsDetails['!cols'] = [
+          { wch: 16 }, { wch: 24 }, { wch: 22 }, { wch: 20 }, { wch: 14 },
+          { wch: 12 }, { wch: 36 }, { wch: 16 }, { wch: 16 }, { wch: 20 }
+        ];
+        window.XLSX.utils.book_append_sheet(wb, wsDetails, 'KSHEC Returns 2025-26');
+
+        const wsSummary = window.XLSX.utils.json_to_sheet(summaryRows);
+        wsSummary['!cols'] = [
+          { wch: 26 }, { wch: 18 }, { wch: 24 }, { wch: 14 }, { wch: 16 }
+        ];
+        window.XLSX.utils.book_append_sheet(wb, wsSummary, 'Department Summary');
+
+        window.XLSX.writeFile(wb, 'KSHEC_Annual_Returns_2025-26.xlsx');
+        showToast('Exported Excel (.xlsx) workbook.');
+      }
+
+      function exportJson() {
+        if (records.length === 0) {
+          showToast('No records to back up.');
+          return;
+        }
+        downloadFile(JSON.stringify(records, null, 2), 'KSHEC_Annual_Returns_Backup_2025-26.json', 'application/json');
+        showToast('Exported JSON backup.');
+      }
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function mergeImportedRecords(items) {
+        const existingIds = new Set(records.map(function (r) { return r.id; }));
+        let added = 0;
+        items.forEach(function (item) {
+          if (!item || !item.facultyName) return;
+          const id = item.id || ('KSHEC-2025-' + Math.random().toString(36).slice(2, 6).toUpperCase());
+          if (existingIds.has(id)) return;
+          existingIds.add(id);
+          records.unshift({
+            id: id,
+            facultyName: String(item.facultyName),
+            department: String(item.department || ''),
+            designation: String(item.designation || ''),
+            conferences: Array.isArray(item.conferences) ? item.conferences : [],
+            submittedAt: item.submittedAt || new Date().toLocaleString('en-IN')
+          });
+          added++;
+        });
+        if (added > 0) {
+          saveRecords();
+          if (db) {
+            const batch = db.batch();
+            records.slice(0, added).forEach(function (rec) {
+              batch.set(db.collection(FIRESTORE_COLLECTION).doc(rec.id), Object.assign({ createdAtMs: Date.now() }, rec));
+            });
+            batch.commit().catch(function () {});
+          }
+          renderDashboard();
+        }
+        return added;
+      }
+
+      function parseCsvSimple(text) {
+        const lines = text.split(/\r?\n/).filter(function (l) { return l.trim(); });
+        if (lines.length < 2) return [];
+        const byFaculty = {};
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].match(/("([^"]|"")*"|[^,]*)/g) || [];
+          const clean = cols.filter(function (_, idx) { return idx % 2 === 0 || cols[idx] !== ''; }).map(function (c) {
+            return c.replace(/^"|"$/g, '').replace(/""/g, '"').trim();
+          });
+          if (clean.length < 4) continue;
+          const hasRef = /^KSHEC-/i.test(clean[0]);
+          const offset = hasRef ? 1 : 0;
+          const ref = hasRef ? clean[0] : ('KSHEC-IMP-' + i);
+          const name = clean[offset] || '';
+          const dept = clean[offset + 1] || '';
+          const desig = clean[offset + 2] || '';
+          const confName = clean[offset + 5] || '';
+          const level = clean[offset + 6] || 'State';
+          const dates = clean[offset + 7] || '';
+          const key = name + '|' + dept;
+          if (!byFaculty[key]) {
+            byFaculty[key] = { id: ref, facultyName: name, department: dept, designation: desig, conferences: [], submittedAt: new Date().toLocaleString('en-IN') };
+          }
+          if (confName && confName !== 'None') {
+            byFaculty[key].conferences.push({ name: confName, level: level === 'National' ? 'National' : 'State', date: dates });
+          }
+        }
+        return Object.keys(byFaculty).map(function (k) { return byFaculty[k]; });
+      }
+
+      function copySummaryText() {
+        if (records.length === 0) {
+          showToast('No records to copy.');
+          return;
+        }
+        const lines = ['KSHEC Annual Returns (2025-26) — Consolidated Summary', ''];
+        records.forEach(function (rec, idx) {
+          lines.push((idx + 1) + '. ' + rec.facultyName + ' (' + rec.designation + ', ' + rec.department + ') — ' + rec.conferences.length + ' conference(s)');
+          rec.conferences.forEach(function (c, cIdx) {
+            lines.push('   ' + (cIdx + 1) + ') ' + c.name + ' [' + c.level + '] — ' + formatConferenceDate(c.date || c.startDate));
+          });
+        });
+        const text = lines.join('\n');
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Summary copied to clipboard.');
+          }).catch(function () { fallbackCopy(text); });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Summary copied to clipboard.');
+        } catch (err) {
+          showToast('Could not copy automatically.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Event Wiring
+      recordsSearchInput.addEventListener('input', function () {
+        searchQuery = recordsSearchInput.value;
+        renderDashboard();
+      });
+
+      deptFilterSelect.addEventListener('change', function () {
+        deptFilter = deptFilterSelect.value;
+        renderDashboard();
+      });
+
+      deptChips.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-dept-chip]');
+        if (!btn) return;
+        const clicked = btn.dataset.deptChip;
+        deptFilter = deptFilter === clicked ? 'All' : clicked;
+        renderDashboard();
+      });
+
+      document.querySelectorAll('.level-filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          levelFilter = btn.dataset.levelFilter;
+          document.querySelectorAll('.level-filter-btn').forEach(function (b) {
+            b.className = b.dataset.levelFilter === levelFilter
+              ? 'level-filter-btn px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs'
+              : 'level-filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+          });
+          renderDashboard();
+        });
+      });
+
+      recordsList.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const rec = records.find(function (r) { return r.id === id; });
+        if (!rec) return;
+
+        if (btn.dataset.action === 'edit') {
+          openEntryModal(rec);
+        } else if (btn.dataset.action === 'delete') {
+          openConfirm('Delete faculty record?', 'Remove ' + rec.facultyName + ' from the KSHEC Annual Returns list?', function () {
+            if (db) {
+              db.collection(FIRESTORE_COLLECTION).doc(id).delete().catch(function () {});
+            }
+            records = records.filter(function (r) { return r.id !== id; });
+            saveRecords();
+            renderDashboard();
+            showToast('Record deleted.');
+          });
+        }
+      });
+
+      btnAddEntry.addEventListener('click', function () { openEntryModal(null); });
+      btnCloseEntryModal.addEventListener('click', closeEntryModal);
+      btnCancelEntryModal.addEventListener('click', closeEntryModal);
+      entryModalBackdrop.addEventListener('click', function (e) {
+        if (e.target === entryModalBackdrop) closeEntryModal();
+      });
+
+      mCountDec.addEventListener('click', function () { setModalConferenceCount(modalConferences.length - 1); });
+      mCountInc.addEventListener('click', function () { setModalConferenceCount(modalConferences.length + 1); });
+      mConfCount.addEventListener('change', function () { setModalConferenceCount(Number(mConfCount.value)); });
+
+      mConferencesContainer.addEventListener('input', function (e) {
+        const idx = Number(e.target.dataset.mIdx);
+        const field = e.target.dataset.mField;
+        if (!isNaN(idx) && field && modalConferences[idx]) {
+          modalConferences[idx][field] = e.target.value;
+        }
+      });
+      mConferencesContainer.addEventListener('change', function (e) {
+        const idx = Number(e.target.dataset.mIdx);
+        const field = e.target.dataset.mField;
+        if (!isNaN(idx) && field && modalConferences[idx]) {
+          modalConferences[idx][field] = e.target.value;
+        }
+      });
+
+      entryForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const payload = {
+          id: editingId || ('KSHEC-2025-' + Math.random().toString(36).slice(2, 6).toUpperCase()),
+          facultyName: mFacultyName.value.trim(),
+          department: mFacultyDept.value.trim(),
+          designation: mFacultyDesig.value.trim(),
+          conferences: modalConferences.map(function (c) {
+            return { name: c.name.trim(), level: c.level || 'State', date: c.date };
+          }),
+          submittedAt: new Date().toLocaleString('en-IN'),
+          createdAtMs: Date.now()
+        };
+
+        if (db) {
+          db.collection(FIRESTORE_COLLECTION).doc(payload.id).set(payload).catch(function () {});
+        }
+
+        if (editingId) {
+          records = records.map(function (r) { return r.id === editingId ? payload : r; });
+          showToast('Faculty record updated.');
+        } else {
+          records.unshift(payload);
+          showToast('Faculty record added.');
+        }
+        saveRecords();
+        closeEntryModal();
+        renderDashboard();
+      });
+
+      btnRefreshSync.addEventListener('click', function () {
+        if (!db) { showToast('Running in Local Mode.'); return; }
+        showToast('Refreshing from cloud...');
+        ensureAuthAndListen();
+      });
+      btnImportFiles.addEventListener('click', function () { fileImportInput.click(); });
+      fileImportInput.addEventListener('change', function () {
+        const files = Array.from(fileImportInput.files || []);
+        if (files.length === 0) return;
+        let totalAdded = 0;
+        let processed = 0;
+
+        files.forEach(function (file) {
+          const reader = new FileReader();
+          reader.onload = function () {
+            const text = String(reader.result || '');
+            try {
+              if (file.name.toLowerCase().endsWith('.json')) {
+                const parsed = JSON.parse(text);
+                totalAdded += mergeImportedRecords(Array.isArray(parsed) ? parsed : [parsed]);
+              } else {
+                totalAdded += mergeImportedRecords(parseCsvSimple(text));
+              }
+            } catch (err) {
+              showToast('Could not parse ' + file.name);
+            }
+            processed++;
+            if (processed === files.length) {
+              showToast(totalAdded > 0 ? ('Imported ' + totalAdded + ' new record(s).') : 'No new unique records found.');
+              fileImportInput.value = '';
+            }
+          };
+          reader.readAsText(file);
+        });
+      });
+
+      btnExportExcel.addEventListener('click', exportExcel);
+      btnExportCsv.addEventListener('click', exportCsv);
+      btnExportJson.addEventListener('click', exportJson);
+      btnCopySummary.addEventListener('click', copySummaryText);
+      btnPrintReport.addEventListener('click', function () { window.print(); });
+
+      btnClearAll.addEventListener('click', function () {
+        if (records.length === 0) {
+          showToast('There are no records to clear.');
+          return;
+        }
+        openConfirm('Clear all stored records?', 'This will permanently remove all ' + records.length + ' faculty registrations.', function () {
+          if (db) {
+            const batch = db.batch();
+            records.forEach(function (rec) {
+              batch.delete(db.collection(FIRESTORE_COLLECTION).doc(rec.id));
+            });
+            batch.commit().catch(function () {});
+          }
+          records = [];
+          saveRecords();
+          renderDashboard();
+          showToast('All records cleared.');
+        });
+      });
+
+      btnConfirmCancel.addEventListener('click', closeConfirm);
+      btnConfirmOk.addEventListener('click', function () {
+        const fn = pendingConfirmAction;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
+      });
+      confirmModalBackdrop.addEventListener('click', function (e) {
+        if (e.target === confirmModalBackdrop) closeConfirm();
+      });
+
+      // Live sync if Registration Portal is open in another tab on the same origin
+      window.addEventListener('storage', function (e) {
+        if (e.key === STORAGE_KEY) {
+          records = loadRecords();
+          renderDashboard();
+        }
+      });
+
+      btnSyncStatus.addEventListener('click', function () { syncModalBackdrop.classList.remove('hidden'); refreshIcons(); });
+      btnCloseSyncModal.addEventListener('click', function () { syncModalBackdrop.classList.add('hidden'); });
+      btnOkSyncModal.addEventListener('click', function () { syncModalBackdrop.classList.add('hidden'); });
+      syncModalBackdrop.addEventListener('click', function (e) {
+        if (e.target === syncModalBackdrop) syncModalBackdrop.classList.add('hidden');
+      });
+
+      btnTogglePassword.addEventListener('click', function () {
+        const isPass = adminPasswordInput.type === 'password';
+        adminPasswordInput.type = isPass ? 'text' : 'password';
+      });
+
+      btnLockPortal.addEventListener('click', lockDashboard);
+
+      adminLoginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        loginErrorMsg.classList.add('hidden');
+        const username = adminUsernameInput.value.trim().toLowerCase();
+        const password = adminPasswordInput.value.trim();
+
+        if (username !== ADMIN_PORTAL_USERNAME || password !== ADMIN_PORTAL_PASSWORD) {
+          loginErrorMsg.textContent = 'Invalid username or password. Please try again.';
+          loginErrorMsg.classList.remove('hidden');
+          return;
+        }
+
+        // Unlock immediately on mobile while authenticating securely with Firebase in background
+        unlockDashboard();
+        if (db) {
+          ensureAuthAndListen(password);
+        }
+        showToast(db ? 'Admin Portal unlocked — Live Cloud Sync active.' : 'Admin Portal unlocked.');
+      });
+
+      const introSplash = document.getElementById('intro-splash');
+      function dismissSplash() {
+        if (!introSplash || introSplash.dataset.dismissed === '1') return;
+        introSplash.dataset.dismissed = '1';
+        introSplash.classList.add('splash-exit');
+        setTimeout(function () {
+          introSplash.classList.add('hidden');
+        }, 520);
+      }
+      if (introSplash) {
+        introSplash.addEventListener('click', dismissSplash);
+        setTimeout(dismissSplash, 1850);
+      }
+
+      initFirebaseLiveSync();
+      refreshIcons();
+    });
+  </script>
+</body>
+</html>
